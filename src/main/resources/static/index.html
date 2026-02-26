@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student CRUD App</title>
+    <style>
+        body {
+            font-family: Arial;
+            padding: 40px;
+            background-color: #f4f6f8;
+        }
+
+        h2 {
+            color: #333;
+        }
+
+        input {
+            padding: 8px;
+            margin: 5px;
+            width: 200px;
+        }
+
+        button {
+            padding: 8px 12px;
+            margin: 5px;
+            cursor: pointer;
+        }
+
+        .add-btn {
+            background-color: green;
+            color: white;
+            border: none;
+        }
+
+        .update-btn {
+            background-color: orange;
+            color: white;
+            border: none;
+        }
+
+        .delete-btn {
+            background-color: red;
+            color: white;
+            border: none;
+        }
+
+        .edit-btn {
+            background-color: blue;
+            color: white;
+            border: none;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            margin-top: 10px;
+            border-radius: 5px;
+            box-shadow: 0px 0px 5px #ccc;
+            width: 400px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Student CRUD App</h2>
+
+<input type="hidden" id="studentId">
+
+<input type="text" id="name" placeholder="Name">
+<input type="text" id="email" placeholder="Email">
+<input type="text" id="course" placeholder="Course">
+
+<button class="add-btn" onclick="addStudent()">Add</button>
+<button class="update-btn" onclick="updateStudent()">Update</button>
+
+<h3>Student List</h3>
+
+<div id="students"></div>
+
+<script>
+
+const API = "http://localhost:8080/students";
+
+// Load students
+function loadStudents() {
+
+    fetch(API)
+    .then(res => res.json())
+    .then(data => {
+
+        const container = document.getElementById("students");
+        container.innerHTML = "";
+
+        data.forEach(student => {
+
+            container.innerHTML += `
+                <div class="card">
+                    <b>Name:</b> ${student.name} <br>
+                    <b>Email:</b> ${student.email} <br>
+                    <b>Course:</b> ${student.course} <br><br>
+
+                    <button class="edit-btn" onclick="editStudent(${student.id}, '${student.name}', '${student.email}', '${student.course}')">Edit</button>
+
+                    <button class="delete-btn" onclick="deleteStudent(${student.id})">Delete</button>
+                </div>
+            `;
+        });
+
+    });
+
+}
+
+// Add student
+function addStudent() {
+
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+    const course = document.getElementById("course").value;
+
+    fetch(API, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            name: name,
+            email: email,
+            course: course
+        })
+    })
+    .then(() => {
+        clearFields();
+        loadStudents();
+    });
+
+}
+
+// Delete student
+function deleteStudent(id) {
+
+    fetch(API + "/" + id, {
+        method: "DELETE"
+    })
+    .then(() => loadStudents());
+
+}
+
+// Edit student (fill form)
+function editStudent(id, name, email, course) {
+
+    document.getElementById("studentId").value = id;
+    document.getElementById("name").value = name;
+    document.getElementById("email").value = email;
+    document.getElementById("course").value = course;
+
+}
+
+// Update student
+function updateStudent() {
+
+    const id = document.getElementById("studentId").value;
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+    const course = document.getElementById("course").value;
+
+    fetch(API + "/" + id, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            name: name,
+            email: email,
+            course: course
+        })
+    })
+    .then(() => {
+        clearFields();
+        loadStudents();
+    });
+
+}
+
+// Clear input fields
+function clearFields() {
+
+    document.getElementById("studentId").value = "";
+    document.getElementById("name").value = "";
+    document.getElementById("email").value = "";
+    document.getElementById("course").value = "";
+
+}
+
+// Load students on start
+loadStudents();
+
+</script>
+
+</body>
+</html>
